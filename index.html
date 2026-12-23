@@ -419,7 +419,7 @@ const N=334,cv=document.getElementById('sky'),cx=cv.getContext('2d');
 const intro=document.querySelector('.intro'),caps=[...document.querySelectorAll('.cap')];
 const bar=document.getElementById('bar'),pn=document.getElementById('pn'),hint=document.getElementById('hint');
 const emb=document.getElementById('emb');
-let W=0,H=0,dpr=1,shapes=[],stars=[],P=[],scene=-1,mode='shape',sparks=[],flash=0,ptr={x:-999,y:-999},rings=[],meteors=[],nextMeteor=performance.now()+2500;
+let W=0,H=0,dpr=1,shapes=[],stars=[],P=[],scene=-1,mode='shape',sparks=[],flash=0,ptr={x:-999,y:-999};
 const FONT='"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif';
 
 const pick=pts=>{
@@ -450,7 +450,7 @@ const setTargets=force=>{
  bar.style.setProperty('--p',p.toFixed(3));
  const s=Math.min(3,Math.floor(p*4)),m=r.bottom<innerHeight*.55?'stars':'shape';
  hint.textContent=s===3?'터치하면 안내로 이동':'화면을 터치하면 넘어갑니다';pn.textContent=(s+1)+' / 4';
- if(s!==scene||m!==mode||force){if(!force&&!calm&&m==='shape'&&W){rings.push({r:10,l:1},{r:0,l:.7,d:8});flash=.5}scene=s;mode=m;caps.forEach((c,i)=>c.classList.toggle('on',i===s));
+ if(s!==scene||m!==mode||force){scene=s;mode=m;caps.forEach((c,i)=>c.classList.toggle('on',i===s));
   const T=m==='stars'?stars:shapes[s];P.forEach((q,i)=>{q.tx=T[i][0];q.ty=T[i][1]});
   if(calm)P.forEach(q=>{q.x=q.tx;q.y=q.ty})}};
 
@@ -474,16 +474,6 @@ const frame=t=>{
   for(const s of sparks){s.vy+=.05*dt;s.vx*=.985;s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=.012*dt;
    cx.globalAlpha=Math.max(0,s.l);cx.fillStyle=s.c;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill()}
   sparks=sparks.filter(s=>s.l>0)}
- if(rings.length){const cy=cyShape();
-  for(const g of rings){if(g.d>0){g.d-=dt;continue}g.r+=(Math.max(W,H)*.9-g.r)*.035*dt+2*dt;g.l-=.016*dt;
-   cx.globalAlpha=Math.max(0,g.l)*.7;cx.strokeStyle='#a9c3ff';cx.lineWidth=1.5;cx.beginPath();cx.arc(W/2,cy,g.r,0,6.283);cx.stroke()}
-  rings=rings.filter(g=>g.l>0)}
- if(!calm&&t>nextMeteor){nextMeteor=t+2500+Math.random()*4500;const fromLeft=Math.random()<.5,sp=9+Math.random()*6,ang=(.35+Math.random()*.25);
-  meteors.push({x:fromLeft?-40:W+40,y:Math.random()*H*.5,vx:(fromLeft?1:-1)*Math.cos(ang)*sp,vy:Math.sin(ang)*sp,l:1})}
- for(const m of meteors){m.x+=m.vx*dt;m.y+=m.vy*dt;m.l-=.008*dt;
-  const g=cx.createLinearGradient(m.x,m.y,m.x-m.vx*9,m.y-m.vy*9);g.addColorStop(0,'rgba(255,255,255,'+Math.max(0,m.l)+')');g.addColorStop(1,'rgba(143,178,255,0)');
-  cx.globalAlpha=1;cx.strokeStyle=g;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(m.x,m.y);cx.lineTo(m.x-m.vx*9,m.y-m.vy*9);cx.stroke()}
- meteors=meteors.filter(m=>m.l>0&&m.x>-200&&m.x<W+200&&m.y<H+200);
  cx.globalAlpha=1;requestAnimationFrame(frame)};
 
 const boot=()=>{size();requestAnimationFrame(frame)};
