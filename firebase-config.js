@@ -1,12 +1,10 @@
-// Firebase 웹 앱 설정을 여기에 붙여넣으세요. 비워 두면 별은 각자 화면에서만 터집니다.
-// Firebase 콘솔 > 프로젝트 설정 > 내 앱 > SDK 설정 및 구성 > 'Config' 값입니다.
-window.FIREBASE_CONFIG = null;
-/* 예시:
+// Firebase 웹 앱 설정 (공개되어도 되는 값입니다. 보안은 database.rules.json 규칙이 담당합니다.)
 window.FIREBASE_CONFIG = {
-  apiKey: "...",
-  authDomain: "....firebaseapp.com",
-  databaseURL: "https://...-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "...",
-  appId: "..."
+  apiKey: "AIzaSyCogW9OGa-_NcdP-yyfJPBV7vjxABDUTgY",
+  authDomain: "byeongjeom-graduation.firebaseapp.com",
+  databaseURL: "https://byeongjeom-graduation-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "byeongjeom-graduation",
+  storageBucket: "byeongjeom-graduation.firebasestorage.app",
+  messagingSenderId: "859537557521",
+  appId: "1:859537557521:web:e599696f94fde2ca6409b0"
 };
-*/
