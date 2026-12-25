@@ -291,7 +291,7 @@ nav a:active{transform:scale(.94)}
 </style>
 <script>
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새 화면을 불러옵니다 */
-(function(){var B='1798201834';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();
+(function(){var B='1798202219';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();
  if(v&&v!==B){var u=new URL(location.href);if(u.searchParams.get('v')!==v){u.searchParams.set('v',v);location.replace(u.toString())}}}).catch(function(){})})();
 </script>
 </head>
@@ -524,6 +524,25 @@ addEventListener('touchend',()=>{ptr.x=ptr.y=-999},{passive:true});
 document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run){t0=performance.now();requestAnimationFrame(frame)}});
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>emb.complete?boot():(emb.onload=boot,emb.onerror=boot));
 
+/* 안내 내용도 자동으로 천천히 넘기기 (글 분량에 맞춰 머무름, 직접 만지면 멈춤) */
+{const ids=['greeting','order','song','awards','activity','history','visit','cheer'];
+ const secs=ids.map(id=>document.getElementById(id)).filter(Boolean);const g=secs[0];
+ let started=false,off=false,timer=0;
+ const pill=document.createElement('div');pill.setAttribute('aria-hidden','true');pill.textContent='자동으로 넘어가는 중 · 화면을 만지면 멈춰요';
+ pill.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:45;padding:9px 16px;border-radius:999px;font-size:12.5px;color:#dfe8ff;background:#0b1224d9;border:1px solid #ffffff2e;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s';
+ document.body.appendChild(pill);
+ const show=v=>{pill.style.opacity=v?'1':'0';pill.style.transform=v?'translate(-50%,0)':'translate(-50%,20px)'};
+ const inContent=()=>g&&g.getBoundingClientRect().top<innerHeight*.9;
+ const stop=()=>{if(!started||off)return;off=true;clearTimeout(timer);show(false)};
+ ['touchstart','wheel','keydown','pointerdown'].forEach(ev=>addEventListener(ev,()=>{if(inContent())stop()},{passive:true}));
+ const targets=()=>{const out=[],vh=innerHeight,step=vh*.7;secs.forEach(s=>{const y0=s.getBoundingClientRect().top+scrollY-66;out.push(y0);
+   for(let o=step;o<s.offsetHeight-(vh-66)*.85;o+=step)out.push(y0+o)});return out};
+ const dwell=()=>{let n=0;secs.forEach(s=>s.querySelectorAll('h2,h3,p,li,figcaption,small,b').forEach(e=>{if(e.querySelector('p,li,b,small'))return;const r=e.getBoundingClientRect();if(r.bottom>60&&r.top<innerHeight)n+=e.textContent.trim().length}));
+   return Math.min(14000,Math.max(3500,2500+n*55))};
+ const next=()=>{if(off)return;const y=targets().find(t=>t>scrollY+20);
+   if(y===undefined||y>document.documentElement.scrollHeight-innerHeight+5&&scrollY>=document.documentElement.scrollHeight-innerHeight-5){show(false);return}
+   scrollTo({top:y,behavior:calm?'auto':'smooth'});timer=setTimeout(()=>{if(!off)timer=setTimeout(next,dwell())},1000)};
+ setInterval(()=>{if(started||off||!g)return;const t=g.getBoundingClientRect().top;if(t>-5&&t<innerHeight*.5){started=true;show(true);timer=setTimeout(next,dwell())}},300);}
 /* 첫 화면 터치로 다음 장면 */
 document.querySelector('.stage').addEventListener('click',e=>{
  if(e.target.closest('a,button'))return;
@@ -535,7 +554,7 @@ document.querySelector('.stage').addEventListener('click',e=>{
  const bump=()=>{last=Math.max(last,performance.now())};
  ['touchstart','wheel','keydown','pointerdown'].forEach(ev=>addEventListener(ev,bump,{passive:true}));
  setInterval(()=>{if(document.hidden)return;if(scene!==ls){ls=scene;bump();return}
-  const r=intro.getBoundingClientRect();if(r.top>1||r.bottom<innerHeight+1)return;
+  if(document.getElementById('greeting').getBoundingClientRect().top<innerHeight*.9)return;
   if(mode!=='shape'||performance.now()-last<3000)return;
   bump();const span=intro.offsetHeight-innerHeight;const y=scene<3?intro.offsetTop+span*(scene+1.2)/4:document.getElementById('greeting').getBoundingClientRect().top+scrollY-66;scrollTo({top:y,behavior:calm?'auto':'smooth'})},200);}
 /* 다른 사람이 띄운 별 (공유 모듈이 부름) */
