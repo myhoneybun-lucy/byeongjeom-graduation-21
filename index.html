@@ -301,7 +301,7 @@ nav a:active{transform:scale(.94)}
 </style>
 <script>
 /* 새 버전이 올라오면 캐시된 옛 화면 대신 자동으로 새 화면을 불러옵니다 */
-(function(){var B='1798199007';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();
+(function(){var B='1798201727';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();
  if(v&&v!==B){var u=new URL(location.href);if(u.searchParams.get('v')!==v){u.searchParams.set('v',v);location.replace(u.toString())}}}).catch(function(){})})();
 </script>
 </head>
@@ -542,14 +542,14 @@ document.querySelector('.stage').addEventListener('click',e=>{
  const span=intro.offsetHeight-innerHeight;
  const y=scene<3?intro.offsetTop+span*(scene+1.2)/4:document.getElementById('greeting').getBoundingClientRect().top+scrollY-66;
  scrollTo({top:y,behavior:calm?'auto':'smooth'})});
-/* 3초 뒤 자동으로 다음 장면 (1~4장면) */
+/* 3초 뒤 자동으로 다음 장면, 4장면 뒤에는 모시는 글로 */
 {let last=performance.now()+(document.querySelector('.curtain')?2100:0),ls=-1;
  const bump=()=>{last=Math.max(last,performance.now())};
  ['touchstart','wheel','keydown','pointerdown'].forEach(ev=>addEventListener(ev,bump,{passive:true}));
  setInterval(()=>{if(document.hidden)return;if(scene!==ls){ls=scene;bump();return}
   const r=intro.getBoundingClientRect();if(r.top>1||r.bottom<innerHeight+1)return;
-  if(mode!=='shape'||scene>=3||performance.now()-last<3000)return;
-  bump();const span=intro.offsetHeight-innerHeight;scrollTo({top:intro.offsetTop+span*(scene+1.2)/4,behavior:calm?'auto':'smooth'})},200);}
+  if(mode!=='shape'||performance.now()-last<3000)return;
+  bump();const span=intro.offsetHeight-innerHeight;const y=scene<3?intro.offsetTop+span*(scene+1.2)/4:document.getElementById('greeting').getBoundingClientRect().top+scrollY-66;scrollTo({top:y,behavior:calm?'auto':'smooth'})},200);}
 /* 다른 사람이 띄운 별 (공유 모듈이 부름) */
 window.primeBurst=(x,y)=>{if(calm||!W)return;for(let i=0;i<70;i++){const a=Math.random()*6.283,v=1.5+Math.random()*5;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,r:1+Math.random()*2,l:1+Math.random()*.5,c:i%4?'#ffe7a8':'#ffffff'})}flash=Math.max(flash,.3)};
 window.remoteBurst=(n=50)=>{if(calm||!W)return;const ox=W*(.15+Math.random()*.7),oy=H*(.55+Math.random()*.35);
